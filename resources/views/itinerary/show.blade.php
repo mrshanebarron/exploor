@@ -275,7 +275,7 @@
                                                 <div class="mt-3 pt-3 border-t border-surface-200">
                                                     <p class="text-[10px] text-gray-500 uppercase tracking-[0.15em] mb-2">Includes</p>
                                                     <div class="flex flex-wrap gap-1.5">
-                                                        @foreach(explode("\n", $item->service->includes) as $include)
+                                                        @foreach(preg_split('/[,\n]+/', $item->service->includes) as $include)
                                                             @if(trim($include))
                                                                 <span class="includes-tag px-2.5 py-1 rounded-full text-[11px] font-medium">
                                                                     {{ trim($include) }}
@@ -306,6 +306,42 @@
             @endforeach
         </div>
     </main>
+
+    {{-- ===== PRICING SUMMARY ===== --}}
+    @if($quote->total_price > 0)
+    <section class="day-section max-w-4xl mx-auto px-6 pb-8">
+        <div class="bg-surface-50 border border-gold/20 rounded-2xl overflow-hidden">
+            <div class="px-8 py-5 border-b border-surface-200 bg-surface-100/30">
+                <h3 class="font-display text-xl font-semibold text-white">Trip Investment</h3>
+            </div>
+            <div class="px-8 py-6">
+                <div class="flex items-end justify-between">
+                    <div class="space-y-2 text-sm text-gray-400">
+                        <p>{{ $quote->days->count() }}-day tailor-made itinerary</p>
+                        <p>{{ $quote->adults }} traveler{{ $quote->adults !== 1 ? 's' : '' }}{{ $quote->children > 0 ? ' + ' . $quote->children . ' child' . ($quote->children !== 1 ? 'ren' : '') : '' }}</p>
+                        <p>All services, transfers, and accommodations included</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] text-gray-500 uppercase tracking-[0.2em] mb-1">Total</p>
+                        <p class="font-display text-4xl font-bold text-gold">${{ number_format($quote->total_price, 0) }}</p>
+                        <p class="text-xs text-gray-500 mt-1">USD per trip</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    @endif
+
+    {{-- ===== PRINT BUTTON (floating) ===== --}}
+    <div class="no-print fixed bottom-6 right-6 z-50">
+        <button onclick="window.print()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gold hover:bg-gold-dark text-surface font-body font-semibold text-sm shadow-lg shadow-gold/25 transition-all hover:-translate-y-0.5">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+            </svg>
+            Print Itinerary
+        </button>
+    </div>
 
     {{-- ===== FOOTER ===== --}}
     <footer class="border-t border-surface-200 mt-8">
